@@ -84,7 +84,7 @@ side="CLIENT"
 [[dependencies.${mod_id}]]
 modId="pmweather"
 type="required"
-versionRange="[0.17.14]"
+versionRange="[0.17.0,]"
 # This version range declares a minimum of the current minecraft version up to but not including the next major version
 ordering="AFTER"
 side="CLIENT"

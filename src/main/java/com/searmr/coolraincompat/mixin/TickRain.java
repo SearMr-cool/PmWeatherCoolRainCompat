@@ -55,19 +55,20 @@ public class TickRain {
                     playAt = blockPos2.below();
                 }
             }
-            ThermodynamicEngine.Precipitation precip = ThermodynamicEngine.getPrecipitationType(weatherHandlerClient, player.position(), level, 0);
+
             if(playAt != null && PMWeather.RANDOM.nextInt(3) < this.rainSoundTimer++){
+                ThermodynamicEngine.Precipitation precip = ThermodynamicEngine.getPrecipitationType(weatherHandlerClient, playAt.getCenter(), level, 0);
                 this.rainSoundTimer = 0;
                 if(precip != ThermodynamicEngine.Precipitation.SNOW){
                     handleCustomRainSound(camera, playAt, playAt.getY() > camera.getBlockPosition().getY() + 1
-                            && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, camera.getBlockPosition()).getY() > camera.getBlockPosition().getY());
+                            && level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, camera.getBlockPosition()).getY() > camera.getBlockPosition().getY(), weatherHandlerClient.getHail(playAt.getCenter()));
                 }
                 }
             }
         }
 
     @Unique
-    private void handleCustomRainSound(Camera camera, BlockPos soundPos, boolean isMuffled) {
+    private void handleCustomRainSound(Camera camera, BlockPos soundPos, boolean isMuffled, float hailLevel) {
         BlockPos subLevelPos;
         ClientLevel world = Minecraft.getInstance().level;
         if (world == null || soundPos == null) {
@@ -79,13 +80,13 @@ public class TickRain {
             soundPos = subLevelPos;
             blockState = world.getBlockState(subLevelPos);
         }
-        this.playRainSound(world, soundPos, blockState, random, isMuffled);
+        this.playRainSound(world, soundPos, blockState, random, isMuffled, hailLevel);
     }
 
     @Unique
-    private void playRainSound(ClientLevel world, BlockPos pos, BlockState blockState, RandomSource random, boolean isMuffled) {
+    private void playRainSound(ClientLevel world, BlockPos pos, BlockState blockState, RandomSource random, boolean isMuffled, float hailLevel) {
         SoundEvent sound = getRainSoundForBlock(blockState);
-        float volume = getRainSoundVolume(blockState, isMuffled);
+        float volume = getRainSoundVolume(blockState, isMuffled) * (1f + (hailLevel + 0.18f));
         float pitch = this.getRainSoundPitch(blockState, random);
         boolean shouldAttenuate = this.shouldAttenuateSound(blockState);
         if (sound == CoolRainSounds.RAIN_SOUNDS_AMETHYST.get() || sound == CoolRainSounds.RAIN_SOUNDS_NOTEBLOCK.get()) {
